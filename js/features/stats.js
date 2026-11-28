@@ -1,27 +1,34 @@
 import { subscribe } from '../core/state.js';
-import { formatSimTime } from '../core/utils.js';
+import { MONTH_NAMES } from '../core/utils.js';
 
 export function initStats() {
   subscribe(state => {
-    // Amankan data dengan nilai default jika undefined
     const stats = state.stats || {};
     const profile = state.profile || {};
-    const time = state.time || { month: 0, year: 2026 };
+    const time = state.time || { month: 0, year: 2026, day: 1, hour: 6 };
     const weather = state.weather || { temp: 28, condition: 'Cerah' };
     
+    // SINKRONISASI NAMA
     document.getElementById('charNameDisplay').textContent = profile.name || 'Pemain';
     document.getElementById('charMetaDisplay').textContent = `${profile.gender || 'Laki-Laki'} • ${profile.city || 'Jakarta'}`;
     
-    // PERBAIKAN: Pastikan uang tidak undefined sebelum toLocaleString
-    const uang = stats.uang !== undefined ? stats.uang : 0;
+    // TAMPILAN UANG TUNAI
+    const uang = stats.uangTunai !== undefined ? stats.uangTunai : 0;
     document.getElementById('statUangVal').textContent = `Rp ${uang.toLocaleString('id-ID')}`;
     
-    // Tampilkan Tanggal dan Jam (Format: 12 Jan 2026 - 14:00) const jamFormat = `${time.hour.toString().padStart(2, '0')}:00`; document.getElementById('simTimeDisplay').textContent = `${time.day} ${MONTH_NAMES[time.month]} ${time.year} - ${jamFormat}`;
+    // PERBAIKAN TANGGAL & JAM
+    const hari = time.day || 1;
+    const bulan = MONTH_NAMES[time.month] || 'Jan';
+    const tahun = time.year || 2026;
+    const jam = (time.hour || 0).toString().padStart(2, '0');
+    document.getElementById('simTimeDisplay').textContent = `${hari} ${bulan} ${tahun} - ${jam}:00`;
+
     document.getElementById('weatherBadgeText').textContent = `${weather.temp}°C ${weather.condition}`;
     document.getElementById('currentLocNameText').textContent = state.location?.label || 'Lokasi';
 
+    // Render Rings jika belum ada
     const container = document.getElementById('statRingsContainer');
-    if (!container.innerHTML.trim()) {
+    if (container && !container.innerHTML.trim()) {
       container.innerHTML = `
         ${createRing('energi', 'zap', 'amber', stats.energi || 0)}
         ${createRing('kesegaran', 'sparkles', 'emerald', stats.kesegaran || 0)}

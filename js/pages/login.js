@@ -1,15 +1,9 @@
 import { auth, db } from '../firebase/config.js';
-import { 
-  signInWithEmailAndPassword, 
-  createUserWithEmailAndPassword,
-  onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { defaultState } from '../core/default-state.js';
 
 let isRegister = false;
-
-// Elemen UI
 const form = document.getElementById('authForm');
 const btnSubmit = document.getElementById('btnSubmitAuth');
 const btnToggle = document.getElementById('btnToggleAuth');
@@ -17,12 +11,10 @@ const registerFields = document.getElementById('registerFields');
 const authImage = document.getElementById('authImage');
 const genderSelect = document.getElementById('regGender');
 
-// Cek jika sudah login
 onAuthStateChanged(auth, (user) => {
   if (user) window.location.href = 'main.html';
 });
 
-// Toggle Register/Login
 btnToggle.addEventListener('click', () => {
   isRegister = !isRegister;
   if (isRegister) {
@@ -38,16 +30,14 @@ btnToggle.addEventListener('click', () => {
   }
 });
 
-// Ganti Gambar berdasarkan Gender
 genderSelect.addEventListener('change', (e) => {
   if (e.target.value === 'Laki-Laki') {
-    authImage.src = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop'; // Gambar Pria
+    authImage.src = 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop';
   } else {
-    authImage.src = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop'; // Gambar Wanita
+    authImage.src = 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=800&auto=format&fit=crop';
   }
 });
 
-// Submit Form
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const email = document.getElementById('authEmail').value;
@@ -58,27 +48,25 @@ form.addEventListener('submit', async (e) => {
 
   try {
     if (isRegister) {
-      // 1. Buat Auth User
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
       const uid = userCred.user.uid;
 
-      // 2. Simpan Profil ke Firestore
       const newState = structuredClone(defaultState);
       newState.profile = {
         name: document.getElementById('regName').value || 'Pemain Baru',
         city: document.getElementById('regCity').value,
         gender: document.getElementById('regGender').value
       };
+      // Pastikan uang awal masuk ke Tunai
+      newState.stats.uangTunai = 150; 
 
       await setDoc(doc(db, 'users', uid), {
         ...newState,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
-
       window.location.href = 'main.html';
     } else {
-      // Login
       await signInWithEmailAndPassword(auth, email, password);
       window.location.href = 'main.html';
     }

@@ -15,17 +15,29 @@ import { renderProfilApp } from '../apps/profil.js';
 import { renderAudioApp } from '../apps/musik.js';
 
 const APPS = [
-  { id: 'peta',      icon: 'compass',     color: 'emerald', name: 'Travel',    desc: 'GPS & Peta Area' },
-  { id: 'wallet',    icon: 'credit-card', color: 'amber',   name: 'Finansial', desc: 'Saldo & Kas' },
-  { id: 'bisnis',    icon: 'building-2',  color: 'indigo',  name: 'Bisnis',    desc: 'Manajemen Properti' },
+  { id: 'bank',      icon: 'landmark',    color: 'teal',    name: 'Bank',      desc: 'Pinjaman & Deposito' }, // BARU
+  { id: 'shop',      icon: 'shopping-bag', color: 'orange', name: 'Shop',      desc: 'Pasar & Dealer' },      // BARU
+  { id: 'wallet',    icon: 'credit-card', color: 'amber',   name: 'Finansial', desc: 'Aset & Saldo' },
+  { id: 'bisnis',    icon: 'building-2',  color: 'indigo',  name: 'Bisnis',    desc: 'Saham & Perusahaan' },
   { id: 'investasi', icon: 'line-chart',  color: 'cyan',    name: 'Investasi', desc: 'Pasar Modal' },
   { id: 'freelance', icon: 'briefcase',   color: 'purple',  name: 'Karir',     desc: 'Lowongan Kerja' },
-  { id: 'medsos',    icon: 'share-2',     color: 'pink',    name: 'Medsos',    desc: 'Jaringan Publik' },
+  { id: 'medsos',    icon: 'share-2',     color: 'pink',    name: 'Medsos',    desc: 'Influencer Hub' },
   { id: 'chat',      icon: 'message-square', color: 'blue', name: 'Pesan',     desc: 'Obrolan Singkat' },
   { id: 'profil',    icon: 'fingerprint', color: 'slate',   name: 'Profil',    desc: 'Identitas Diri' },
   { id: 'musik',     icon: 'disc',        color: 'rose',    name: 'Audio',     desc: 'Musik Latar' },
 ];
 
+// Di dalam fungsi openApp():
+switch (appId) {
+  case 'bank': renderBankApp(container); break;
+  case 'shop': renderShopApp(container); break;
+  case 'wallet': await renderWalletApp(container); break;
+  // ... sisa case lainnya tetap sama
+  case 'medsos': 
+    window.location.href = 'medsos.html'; // Redirect ke halaman MPA baru
+    break;
+  // ...
+}
 async function bootstrap() {
   try {
     // 1. Ambil state terbaru dari Firebase

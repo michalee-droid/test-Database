@@ -27,13 +27,6 @@ const APPS = [
   { id: 'musik',     icon: 'disc',        color: 'rose',    name: 'Audio',     desc: 'Musik Latar' },
 ];
 
-// Di dalam fungsi openApp():
-switch (appId) {
-  case 'bank': renderBankApp(container); break;
-  case 'shop': renderShopApp(container); break;
-  case 'wallet': await renderWalletApp(container); break;
-  // ... sisa case lainnya tetap sama
-  case 'medsos': 
     window.location.href = 'medsos.html'; // Redirect ke halaman MPA baru
     break;
   // ...
@@ -123,6 +116,16 @@ async function openApp(appId) {
       case 'investasi': 
         renderInvestasiApp(container); 
         break;
+        case 'bank': 
+        renderBankApp(container); 
+        break;
+    case 'shop': 
+        renderShopApp(container); 
+        break;
+    case 'wallet': await 
+      renderWalletApp(container); 
+        break;
+
         
       // Aplikasi Bagian 2
       case 'peta': 

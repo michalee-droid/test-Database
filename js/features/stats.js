@@ -7,6 +7,19 @@ export function initStats() {
     const profile = state.profile || {};
     const time = state.time || { month: 0, year: 2026, day: 1, hour: 6 };
     const weather = state.weather || { temp: 28, condition: 'Cerah' };
+
+// === LOGIKA BACKGROUND DINAMIS ===
+    const currentAreaId = state.location.areaId;
+    const bgElement = document.getElementById('gameBackground');
+    
+    if (AREAS[currentAreaId] && AREAS[currentAreaId].bg) {
+      // Beri efek transisi halus saat gambar berganti
+      bgElement.style.opacity = '0.5';
+      setTimeout(() => {
+        bgElement.style.backgroundImage = `url('${AREAS[currentAreaId].bg}')`;
+        bgElement.style.opacity = '1';
+      }, 300);
+    }
     
     // SINKRONISASI NAMA
     document.getElementById('charNameDisplay').textContent = profile.name || 'Pemain';

@@ -11,15 +11,15 @@ export function initWeather() {
   window.addEventListener('resize', resize);
   resize();
 
-  // Partikel hujan ringan
-  for (let i = 0; i < 50; i++) {
+  // Partikel dibuat sangat lambat dan tembus pandang (seperti debu / salju lembut)
+  for (let i = 0; i < 30; i++) {
     particles.push({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 1,
-      vy: 3 + Math.random() * 2,
-      r: 1 + Math.random(),
-      alpha: 0.1 + Math.random() * 0.3
+      vx: (Math.random() - 0.5) * 0.2, // Sangat lambat
+      vy: 0.5 + Math.random() * 0.5,
+      r: 1 + Math.random() * 2,
+      alpha: 0.1 + Math.random() * 0.2 // Sangat transparan
     });
   }
 
@@ -27,7 +27,7 @@ export function initWeather() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of particles) {
       ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = '#b4dfff';
+      ctx.fillStyle = '#ffffff'; // Warna debu putih salju
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.fill();

@@ -13,84 +13,75 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components/glass.css">
   <link rel="stylesheet" href="css/pages/login.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components/stat-ring.css">
+  <link rel="stylesheet" href="css/components/journal.css">
+  <link rel="stylesheet" href="css/components/dock.css">
+  <link rel="stylesheet" href="css/components/modal.css">
+  <link rel="stylesheet" href="css/pages/index.css">
 </head>
 <body class="h-full font-sans text-white antialiased overflow-hidden bg-stone-950">
 
-  <!-- Background Warm & Futuristic -->
-  <div class="fixed inset-0 z-0 login-bg"></div>
-  <div class="fixed inset-0 z-0 bg-gradient-to-tr from-black/80 via-black/40 to-amber-900/30 backdrop-blur-sm"></div>
+  <div id="gameBackground" class="fixed inset-0 z-0 bg-cover bg-center transition-all duration-1000"></div>
+  <div id="gameVignette" class="fixed inset-0 z-0 bg-black/40 backdrop-blur-[2px] pointer-events-none transition-all duration-1000"></div>
 
-  <!-- Main Container -->
-  <div class="relative z-10 w-full h-full flex items-center justify-center p-4 sm:p-6">
-    <div class="glass-modal-transparent w-full max-w-4xl rounded-3xl overflow-hidden flex flex-col md:flex-row border border-white/20 shadow-[0_0_50px_rgba(251,191,36,0.15)] relative">
-      
-      <!-- Sisi Kiri: Form -->
-      <div class="w-full md:w-1/2 p-6 sm:p-10 flex flex-col justify-center relative z-10">
-        <div class="mb-8 text-center md:text-left">
-          <h1 class="font-serif text-3xl font-bold text-white mb-2">Solitude Life</h1>
-          <p class="text-xs text-stone-300">Masuk atau buat akun untuk memulai simulasi kehidupan Anda.</p>
-        </div>
+  <!-- Efek Partikel Cuaca -->
+  <canvas id="weatherCanvas" class="fixed inset-0 z-[1] pointer-events-none opacity-50"></canvas>
 
-        <form id="authForm" class="flex flex-col gap-4">
-          <!-- Field Register (Muncul saat Register) -->
-          <div id="registerFields" class="hidden flex-col gap-4">
-            <div>
-              <label class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 block">Nama Karakter</label>
-              <input type="text" id="regName" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition-all" placeholder="Masukkan nama...">
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 block">Kota</label>
-                <select id="regCity" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition-all">
-                  <option value="Jakarta">Jakarta</option>
-                  <option value="Bandung">Bandung</option>
-                  <option value="Surabaya">Surabaya</option>
-                </select>
-              </div>
-              <div>
-                <label class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 block">Gender</label>
-                <select id="regGender" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition-all">
-                  <option value="Laki-Laki">Laki-Laki</option>
-                  <option value="Perempuan">Perempuan</option>
-                </select>
-              </div>
-            </div>
-          </div>
+  <audio id="bgmAudio" loop preload="auto" src="https://res.cloudinary.com/dl2egfdw2/video/upload/v1790005591/Garden_audio_1_rwpvgz.mp3"></audio>
 
-          <div>
-            <label class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 block">Email</label>
-            <input type="email" id="authEmail" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition-all" placeholder="email@contoh.com" required>
-          </div>
-          <div>
-            <label class="text-[10px] font-bold text-stone-400 uppercase tracking-wider mb-1 block">Password</label>
-            <input type="password" id="authPassword" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400 transition-all" placeholder="••••••••" required>
-          </div>
+  <!-- OVERLAY TRANSISI PERPINDAHAN -->
+  <div id="transitionOverlay" class="fixed inset-0 z-[100] bg-stone-950 flex flex-col items-center justify-center opacity-0 pointer-events-none transition-opacity duration-500">
+    <div class="w-12 h-12 rounded-full border-4 border-amber-500/30 border-t-amber-500 animate-spin mb-4"></div>
+    <p class="text-amber-300 font-serif text-lg tracking-wider">Berpindah...</p>
+  </div>
 
-          <button type="submit" id="btnSubmitAuth" class="w-full py-3 mt-2 bg-gradient-to-r from-amber-600 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-900 font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95">
-            Masuk
-          </button>
-        </form>
+  <!-- MAIN UI (Full Width, No Side Margins) -->
+  <main id="mainGameUI" class="relative z-10 w-full h-screen flex flex-col justify-between pointer-events-none">
 
-        <div class="mt-6 text-center">
-          <button id="btnToggleAuth" class="text-xs text-stone-400 hover:text-amber-300 transition-colors">
-            Belum punya akun? <span class="font-bold underline text-amber-200">Daftar sekarang</span>
-          </button>
-        </div>
+    <!-- TOP BAR (Stick to top) -->
+    <div id="topBarSlot" class="w-full pointer-events-auto z-20"></div>
+
+    <!-- TOMBOL JURNAL (Kiri Layar) -->
+    <button id="btnToggleJournal" class="fixed left-0 top-1/2 -translate-y-1/2 z-40 bg-black/60 hover:bg-black/80 backdrop-blur-md border border-l-0 border-white/20 text-amber-300 px-2 py-4 rounded-r-xl transition-all pointer-events-auto shadow-2xl">
+      <i data-lucide="book-open" class="w-5 h-5"></i>
+    </button>
+
+    <!-- PANEL JURNAL (Slide out) -->
+    <div id="journalPanel" class="fixed left-0 top-0 h-full w-72 bg-stone-950/95 backdrop-blur-xl border-r border-white/10 z-40 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col pointer-events-auto shadow-2xl">
+      <div class="p-4 border-b border-white/10 flex justify-between items-center">
+        <h3 class="font-serif text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="scroll-text" class="w-5 h-5 text-amber-400"></i> Jurnal Aktivitas
+        </h3>
+        <button id="btnCloseJournal" class="text-stone-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+      <div id="journalStack" class="flex-1 overflow-y-auto p-4 flex flex-col gap-2"></div>
+    </div>
 
-      <!-- Sisi Kanan: Gambar Dinamis -->
-      <div class="hidden md:block w-1/2 relative bg-stone-900 border-l border-white/10 overflow-hidden">
-        <div id="authImageOverlay" class="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent z-10"></div>
-        <img id="authImage" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=800&auto=format&fit=crop" alt="Character" class="w-full h-full object-cover transition-all duration-700 opacity-80">
-        <div class="absolute bottom-6 left-6 z-20">
-          <h2 class="font-serif text-2xl font-bold text-white shadow-lg">Mulai Perjalanan</h2>
-          <p class="text-[10px] text-amber-200 tracking-widest uppercase font-bold mt-1">Extended Edition</p>
-        </div>
-      </div>
+  </main>
 
+  <!-- Bottom Dock (Full Width) -->
+  <div id="dockSlot" class="fixed bottom-0 left-0 right-0 z-40 pointer-events-auto"></div>
+
+  <!-- Modals -->
+  <div id="modalRoomSlot"></div>
+  <div id="modalActivitiesSlot"></div>
+  <div id="modalTransportSlot"></div>
+  <div id="modalActivityTimerSlot"></div>
+  
+  <!-- Look Around Modal (Carousel) -->
+  <div id="lookAroundModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+    <div id="lookAroundContainer" class="w-full h-[70vh] overflow-x-auto overflow-y-hidden snap-x snap-mandatory flex items-center gap-4 px-4 hide-scrollbar relative">
+      <!-- Diisi JS -->
+    </div>
+    <button id="btnCloseLookAround" class="absolute top-6 right-6 w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-white hover:bg-white/30 z-50">
+      <i data-lucide="x" class="w-6 h-6"></i>
+    </button>
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/50 text-xs flex items-center gap-2">
+      <i data-lucide="move-horizontal" class="w-4 h-4"></i> Geser layar untuk melihat
     </div>
   </div>
 
-  <script type="module" src="js/pages/login.js"></script>
+  <script type="module" src="js/pages/index.js"></script>
 </body>
 </html>

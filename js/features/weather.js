@@ -18,7 +18,7 @@ export function initWeather() {
       y: Math.random() * canvas.height,
       vx: (Math.random() - 0.5) * 0.2, // Sangat lambat
       vy: 0.5 + Math.random() * 0.5,
-      r: 1 + Math.random() * 2,
+      r: 2.5 + Math.random() * 3,
       alpha: 0.1 + Math.random() * 0.2 // Sangat transparan
     });
   }

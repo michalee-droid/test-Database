@@ -208,12 +208,28 @@ export function initTransport() {
     closeModal();
     
     const transitionOverlay = document.getElementById('transitionOverlay');
-    transitionOverlay.style.opacity = '1';
-    transitionOverlay.style.pointerEvents = 'auto';
+    if (transitionOverlay) {
+      transitionOverlay.style.opacity = '1';
+      transitionOverlay.style.pointerEvents = 'auto';
+    }
 
     setTimeout(() => {
       const newArea = AREAS[destId];
       const firstRoom = newArea.rooms[0];
+      
+      patchState({
+        location: { areaId: destId, roomId: firstRoom.id, label: `${newArea.name} • ${firstRoom.name}` },
+        ownedVehicles: newOwnedVehicles
+      });
+
+      saveState(true);
+      window.__journal?.push({ type: 'travel', text: `Tiba di ${newArea.name}.` });
+      
+      if (transitionOverlay) {
+        transitionOverlay.style.opacity = '0';
+        transitionOverlay.style.pointerEvents = 'none';
+      }
+    }, 1200);
     
     patchState({
       location: { areaId: destId, roomId: firstRoom, label: `${newArea.name} • ${firstRoom}` },

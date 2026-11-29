@@ -3,8 +3,23 @@ import { subscribe } from '../core/state.js';
 
 export function initJournal() {
   const stack = document.getElementById('journalStack');
-  const clearBtn = document.getElementById('btnClearLogs');
+  const clearBtn = document.getElementById('btnClearLogs'); // Pastikan ID ini ada
+  const panel = document.getElementById('journalPanel');
+  const toggleBtn = document.getElementById('btnToggleJournal');
+  const closeBtn = document.getElementById('btnCloseJournal');
 
+if (toggleBtn && panel) {
+    toggleBtn.addEventListener('click', () => {
+      panel.classList.remove('-translate-x-full');
+    });
+  }
+  if (closeBtn && panel) {
+    closeBtn.addEventListener('click', () => {
+      panel.classList.add('-translate-x-full');
+    });
+  }
+ 
+  
   function renderEntry(entry, prepend = true) {
     const el = document.createElement('div');
     el.className = 'journal-entry glass-panel px-3 py-2 rounded-xl text-[11px] text-stone-100 flex items-start gap-2 animate-slide-in';

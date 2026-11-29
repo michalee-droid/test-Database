@@ -2,12 +2,12 @@ import { getState, patchState } from '../core/state.js';
 import { saveState } from '../core/storage.js';
 import { AREAS } from '../data/locations.js';
 import { showToast } from '../core/ui.js';
+import { openLookAround } from './look-around.js';
 
 export function initRoomNavigation() {
   const btn = document.getElementById('btnOpenRoomMenu');
   if (!btn) return;
 
-  // Buat Modal Navigasi secara dinamis
   const modalHTML = `
     <div id="roomMenuModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md transition-all duration-300" style="opacity: 0; pointer-events: none;">
       <div class="glass-modal-transparent rounded-3xl p-5 max-w-md w-full flex flex-col transform scale-95 transition-all duration-300 border border-white/20 relative">
@@ -15,7 +15,7 @@ export function initRoomNavigation() {
           <h3 class="font-serif text-lg font-bold text-white">Pindah Ruangan</h3>
           <button id="btnCloseRoomMenu" class="text-stone-300 hover:text-white">✕</button>
         </div>
-        <div id="roomsGrid" class="grid grid-cols-2 gap-2 max-h-[50vh] overflow-y-auto"></div>
+        <div id="roomsGrid" class="grid grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1"></div>
       </div>
     </div>
   `;
@@ -23,37 +23,73 @@ export function initRoomNavigation() {
 
   const modal = document.getElementById('roomMenuModal');
   const roomsGrid = document.getElementById('roomsGrid');
+  const transitionOverlay = document.getElementById('transitionOverlay');
 
   btn.addEventListener('click', () => {
     const state = getState();
-    const currentAreaId = state.location.areaId;
-    const areaData = AREAS[currentAreaId];
+    const currentArea = AREAS[state.location.areaId];
 
-    if (!areaData || !areaData.rooms) {
-      return showToast("Data ruangan tidak ditemukan untuk area ini.", "error");
+    if (!currentArea || !currentArea.rooms) {
+      return showToast("Data ruangan tidak ditemukan.", "error");
     }
 
-    roomsGrid.innerHTML = areaData.rooms.map(room => `
-      <button class="glass-panel p-3 rounded-xl border border-white/10 hover:border-amber-400 transition-all text-left room-btn" data-room="${room}">
-        <span class="font-bold text-xs text-white block">${room}</span>
-      </button>
+    // Render ruangan dengan gambar kecil (setengah ukuran)
+    roomsGrid.innerHTML = currentArea.rooms.map(room => `
+      <div class="relative group cursor-pointer room-card overflow-hidden rounded-xl border border-white/10 hover:border-amber-400 transition-all">
+        <!-- Gambar Background -->
+        <div class="h-20 w-full bg-stone-800 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('${room.bg}')"></div>
+        <!-- Overlay nama & tombol kamera -->
+        <div class="absolute inset-0 bg-gradient-to-t from-black/90 to-transparent flex flex-col justify-end p-2">
+          <span class="font-bold text-xs text-white text-center mb-1">${room.name}</span>
+          <button class="w-full py-1 bg-white/20 hover:bg-white/40 rounded text-[10px] text-white flex items-center justify-center gap-1 look-btn" data-room-id="${room.id}">
+            <i data-lucide="camera" class="w-3 h-3"></i> Lihat
+          </button>
+        </div>
+        <!-- Area klik untuk pindah -->
+        <div class="absolute inset-0 z-10 move-btn" data-room-id="${room.id}" data-room-name="${room.name}"></div>
+      </div>
     `).join('');
 
     modal.style.opacity = '1';
     modal.style.pointerEvents = 'auto';
     modal.querySelector('.glass-modal-transparent').style.transform = 'scale(1)';
+    if (window.lucide) window.lucide.createIcons({ nodes: [roomsGrid] });
 
-    document.querySelectorAll('.room-btn').forEach(b => {
-      b.addEventListener('click', (e) => {
-        const newRoom = e.currentTarget.dataset.room;
-        const newLoc = { areaId: currentAreaId, roomId: newRoom, label: `${areaData.name} • ${newRoom}` };
+    // Event Listener Pindah Ruangan
+    document.querySelectorAll('.move-btn').forEach(el => {
+      el.addEventListener('click', (e) => {
+        const roomId = e.currentTarget.dataset.roomId;
+        const roomName = e.currentTarget.dataset.roomName;
         
-        patchState({ location: newLoc });
-        saveState(true);
         modal.style.opacity = '0';
         modal.style.pointerEvents = 'none';
-        modal.querySelector('.glass-modal-transparent').style.transform = 'scale(0.95)';
-        showToast(`Pindah ke ${newRoom}`, "success");
+        
+        // Animasi Transisi (Overlay Gelap)
+        transitionOverlay.style.opacity = '1';
+        transitionOverlay.style.pointerEvents = 'auto';
+        
+        setTimeout(() => {
+          const newLoc = { 
+            areaId: state.location.areaId, 
+            roomId: roomId, 
+            label: `${currentArea.name} • ${roomName}` 
+          };
+          patchState({ location: newLoc });
+          saveState(true);
+          
+          transitionOverlay.style.opacity = '0';
+          transitionOverlay.style.pointerEvents = 'none';
+        }, 1000); // 1 detik loading
+      });
+    });
+
+    // Event Listener Tombol Kamera (Lihat Sekeliling)
+    document.querySelectorAll('.look-btn').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation(); // Cegah pindah ruangan
+        const roomId = e.currentTarget.dataset.roomId;
+        const roomData = currentArea.rooms.find(r => r.id === roomId);
+        openLookAround(roomData.gallery);
       });
     });
   });

@@ -17,5 +17,7 @@ export const auth = getAuth(app);
 
 // Menggunakan memoryLocalCache untuk mencegah error multi-tab
 export const db = initializeFirestore(app, {
-  localCache: memoryLocalCache()
+  localCache: {
+    kind: 'memory' // Paksa menggunakan memori, bukan cache persisten
+  }
 });

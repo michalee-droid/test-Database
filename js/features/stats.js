@@ -4,19 +4,15 @@ import { AREAS } from '../data/locations.js';
 
 export function initStats() {
   subscribe(state => {
-    // PERBAIKAN: Pastikan 'stats' dideklarasikan di paling atas
     const stats = state.stats || {}; 
     const profile = state.profile || {};
     const time = state.time || { month: 0, year: 2026, day: 1, hour: 6 };
     const weather = state.weather || { temp: 28, condition: 'Cerah' };
     
-    // 1. SINKRONISASI NAMA & PROFIL
+    // 1. Update Text
     const elName = document.getElementById('charNameDisplay');
-    const elMeta = document.getElementById('charMetaDisplay');
     if (elName) elName.textContent = profile.name || 'Pemain';
-    if (elMeta) elMeta.textContent = `${profile.gender || 'Laki-Laki'} • ${profile.city || 'Jakarta'}`;
     
-    // 2. TAMPILAN UANG & WAKTU
     const uang = stats.uangTunai !== undefined ? stats.uangTunai : 0;
     const elUang = document.getElementById('statUangVal');
     if (elUang) elUang.textContent = `Rp ${uang.toLocaleString('id-ID')}`;
@@ -34,7 +30,7 @@ export function initStats() {
     const elLokasi = document.getElementById('currentLocNameText');
     if (elLokasi) elLokasi.textContent = state.location?.label || 'Lokasi';
 
-    // 3. BACKGROUND DINAMIS BERDASARKAN RUANGAN
+    // 2. Background Dinamis
     const currentAreaId = state.location?.areaId;
     const currentRoomId = state.location?.roomId;
     const bgElement = document.getElementById('gameBackground');
@@ -42,11 +38,8 @@ export function initStats() {
     if (bgElement && currentAreaId && currentRoomId) {
       const areaData = AREAS[currentAreaId];
       if (areaData && areaData.rooms) {
-        // Cari data ruangan yang cocok
         const roomData = areaData.rooms.find(r => r.id === currentRoomId || r.name === currentRoomId);
-        
         if (roomData && roomData.bg) {
-          // Efek transisi halus
           bgElement.style.opacity = '0.3';
           setTimeout(() => {
             bgElement.style.backgroundImage = `url('${roomData.bg}')`;
@@ -56,26 +49,31 @@ export function initStats() {
       }
     }
 
-    // 4. RENDER STAT RINGS (Hanya jika belum dirender)
-    const container = document.getElementById('statRingsContainer');
-    if (container && !container.innerHTML.trim()) {
-      container.innerHTML = `
+    // 3. Render Stat Rings (Terpisah)
+    const vitalContainer = document.getElementById('vitalStatsContainer');
+    const levelContainer = document.getElementById('levelStatsContainer');
+    
+    if (vitalContainer && levelContainer && !vitalContainer.innerHTML.trim()) {
+      // Vital (Kapsitas)
+      vitalContainer.innerHTML = `
         ${createRing('energi', 'zap', 'amber-400', stats.energi || 0)}
         ${createRing('kesegaran', 'sparkles', 'emerald-400', stats.kesegaran || 0)}
         ${createRing('kebahagiaan', 'smile', 'rose-400', stats.kebahagiaan || 0)}
-        <div class="h-8 w-px bg-white/15 mx-0.5"></div>
-        ${createRing('fisik', 'activity', 'sky-400', stats.fisik?.level || 1)}
-        ${createRing('kecerdasan', 'brain', 'indigo-400', stats.kecerdasan?.level || 1)}
-        ${createRing('sosial', 'users', 'teal-400', stats.sosial?.level || 1)}
-        ${createRing('pesona', 'sparkles', 'orange-400', stats.pesona?.level || 1)}
+      `;
+      // Level (Skill)
+      levelContainer.innerHTML = `
+        ${createRing('fisik', 'activity', 'sky-400', stats.fisik?.level || 1, true)}
+        ${createRing('kecerdasan', 'brain', 'indigo-400', stats.kecerdasan?.level || 1, true)}
+        ${createRing('sosial', 'users', 'teal-400', stats.sosial?.level || 1, true)}
+        ${createRing('pesona', 'sparkles', 'orange-400', stats.pesona?.level || 1, true)}
       `;
       if (window.lucide) window.lucide.createIcons();
     }
   });
 }
 
-function createRing(id, icon, color, val) {
-  const isLevel = ['fisik', 'kecerdasan', 'sosial', 'pesona'].includes(id);
+// Parameter isLevel ditambahkan di akhir
+function createRing(id, icon, color, val, isLevel = false) {
   const dash = isLevel ? Math.min(100, val * 10) : val; 
   return `
     <div class="stat-ring-container flex flex-col items-center gap-1 cursor-pointer group" title="${id}">

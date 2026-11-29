@@ -8,6 +8,7 @@ import { initActivities } from '../features/activities.js';
 import { initRoomNavigation } from '../features/room-navigation.js';
 import { initTransport } from '../features/transport.js';
 import { initFastForward } from '../features/fast-forward.js';
+import { initLookAround } from '../features/look-around.js';
 
 async function loadPartial(url) {
   const res = await fetch(url);
@@ -33,6 +34,7 @@ async function bootstrap() {
   initRoomNavigation();
   initTransport();
   initFastForward();
+  initLookAround();
 
   subscribe(() => saveState());
 

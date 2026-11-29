@@ -1,26 +1,33 @@
 import { journal } from '../core/storage.js';
-import { subscribe } from '../core/state.js';
 
 export function initJournal() {
+  const modal = document.getElementById('journalModal');
+  const content = modal?.querySelector('.glass-modal-transparent');
+  const btnOpen = document.getElementById('btnOpenLog');
+  const btnClose = document.getElementById('btnCloseLog');
   const stack = document.getElementById('journalStack');
-  const clearBtn = document.getElementById('btnClearLogs'); // Pastikan ID ini ada
-  const panel = document.getElementById('journalPanel');
-  const toggleBtn = document.getElementById('btnToggleJournal');
-  const closeBtn = document.getElementById('btnCloseJournal');
+  const clearBtn = document.getElementById('btnClearLogs');
 
-if (toggleBtn && panel) {
-    toggleBtn.addEventListener('click', () => {
-      panel.classList.remove('-translate-x-full');
+  // Buka Modal
+  if (btnOpen && modal) {
+    btnOpen.addEventListener('click', () => {
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.classList.add('opacity-100', 'pointer-events-auto');
+      if (content) content.classList.replace('scale-95', 'scale-100');
     });
   }
-  if (closeBtn && panel) {
-    closeBtn.addEventListener('click', () => {
-      panel.classList.add('-translate-x-full');
+
+  // Tutup Modal
+  if (btnClose && modal) {
+    btnClose.addEventListener('click', () => {
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.classList.remove('opacity-100', 'pointer-events-auto');
+      if (content) content.classList.replace('scale-100', 'scale-95');
     });
   }
- 
-  
+
   function renderEntry(entry, prepend = true) {
+    if (!stack) return;
     const el = document.createElement('div');
     el.className = 'journal-entry glass-panel px-3 py-2 rounded-xl text-[11px] text-stone-100 flex items-start gap-2 animate-slide-in';
     el.innerHTML = `
@@ -37,15 +44,18 @@ if (toggleBtn && panel) {
 
   // Load awal
   journal.recent(20).then(entries => {
+    if (!stack) return;
     stack.innerHTML = '';
     entries.reverse().forEach(e => renderEntry(e, false));
   });
 
-  clearBtn.addEventListener('click', async () => {
-    if (!confirm('Hapus semua catatan jurnal?')) return;
-    await journal.clear();
-    stack.innerHTML = '';
-  });
+  if (clearBtn) {
+    clearBtn.addEventListener('click', async () => {
+      if (!confirm('Hapus semua catatan jurnal?')) return;
+      await journal.clear();
+      if (stack) stack.innerHTML = '';
+    });
+  }
 
   window.__journal = {
     push: async (entry) => {

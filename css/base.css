@@ -118,3 +118,13 @@ html {
 
 .toast-info { border-left: 4px solid #38bdf8; }
 .toast-info i { color: #38bdf8; }
+
+/* Hide scrollbar untuk carousel look around */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Topbar full width fix */
+#topBarSlot > div {
+  border-radius: 0 0 1.5rem 1.5rem !important;
+  border-top: none !important;
+}

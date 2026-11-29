@@ -205,6 +205,16 @@ export function initTransport() {
     const newArea = AREAS[destId];
     const firstRoom = newArea.rooms[0];
 
+    closeModal();
+    
+    const transitionOverlay = document.getElementById('transitionOverlay');
+    transitionOverlay.style.opacity = '1';
+    transitionOverlay.style.pointerEvents = 'auto';
+
+    setTimeout(() => {
+      const newArea = AREAS[destId];
+      const firstRoom = newArea.rooms[0];
+    
     patchState({
       location: { areaId: destId, roomId: firstRoom, label: `${newArea.name} • ${firstRoom}` },
       ownedVehicles: newOwnedVehicles
@@ -217,6 +227,10 @@ export function initTransport() {
       text: `Bepergian ke ${newArea.name} menggunakan ${selectedVehicle.name}.` 
     });
 
+    transitionOverlay.style.opacity = '0';
+      transitionOverlay.style.pointerEvents = 'none';
+    }, 1200);
+      
     // 5. Refresh UI Topbar & Tutup Modal
     document.getElementById('currentLocNameText').textContent = `${newArea.name} • ${firstRoom}`;
     closeModal();

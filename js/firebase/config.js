@@ -15,9 +15,7 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Menggunakan memoryLocalCache untuk mencegah error multi-tab
+// Gunakan memoryLocalCache agar tidak bentrok antar-tab
 export const db = initializeFirestore(app, {
-  localCache: {
-    kind: 'memory' // Paksa menggunakan memori, bukan cache persisten
-  }
+  localCache: memoryLocalCache()
 });

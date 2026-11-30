@@ -4,7 +4,7 @@ export const AREAS = {
     rooms: [
       { 
         id: 'kamar-tidur', name: 'Kamar Tidur', 
-        bg: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2000&auto=format&fit=crop',
+        bg: 'https://res.cloudinary.com/fmh4q6ud/image/upload/f_auto/q_auto/rumah.jpg',
         gallery: [
           'https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=800',
           'https://images.unsplash.com/photo-1522771731478-44eb10e5c9d2?q=80&w=800'
